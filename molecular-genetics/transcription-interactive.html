@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Транскрипция — синтез РНК</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+.chart{max-height:51vh}.base-outline{stroke:#dbe4ed;stroke-width:1.5;stroke-dasharray:6 5;fill:#f8fafc}.question.answer{background:#f0f8f2}.help{font-size:clamp(12px,1.3vw,16px);color:#617489;text-align:center;margin:0 0 8px} @media(max-width:600px){.chart{max-height:none}}
+.chart{max-height:53vh}.scene{animation:appear .24s ease-out}@keyframes appear{from{opacity:.55}to{opacity:1}}@media(prefers-reduced-motion:reduce){.scene{animation:none}}
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>Транскрипция — синтез РНК</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 460" role="img" aria-label="Синтез РНК на матричной цепи ДНК">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6" fill="#398456"/></marker></defs>
+<g id="scene"></g>
+<rect x="215" y="431" width="23" height="15" rx="4" fill="#dce8f8" stroke="#416fa2" stroke-width="1.5"/><text x="248" y="445" font-size="18" fill="#435971">Цепи ДНК</text>
+<rect x="610" y="431" width="23" height="15" rx="4" fill="#dceee1" stroke="#398456" stroke-width="1.5"/><text x="643" y="445" font-size="18" fill="#435971">РНК</text>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 7</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Условная схема участка гена · Пробел / стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const coding=["А","Т","Г","Ц","Ц","Т"],template=["Т","А","Ц","Г","Г","А"],rna=["А","У","Г","Ц","Ц","У"];
+const xs=[230,338,446,554,662,770];
+const palette={dna:{bg:"#dce8f8",ink:"#416fa2"},rna:{bg:"#dceee1",ink:"#398456"}};
+const messages=[
+"Как называется процесс синтеза РНК на матрице ДНК? Где он происходит для ядерных генов человека?",
+"Транскрипция — синтез РНК на матрице ДНК. Для ядерных генов человека она происходит в ядре.",
+"Какой фермент осуществляет транскрипцию? Что происходит с цепями ДНК на этом участке?",
+"РНК-полимераза. На участке гена цепи ДНК временно разъединяются.",
+"Какая цепь на схеме служит матрицей? В каком направлении РНК-полимераза её считывает?",
+"Нижняя цепь — матричная. Фермент считывает её от 3′ к 5′, а РНК синтезирует от 5′ к 3′.",
+"Какие три рибонуклеотида соответствуют первым трём нуклеотидам матрицы ТАЦ?",
+"АУГ. Напротив тимина в ДНК — аденин в РНК, напротив аденина — урацил, напротив цитозина — гуанин.",
+"Какие рибонуклеотиды соответствуют следующим трём нуклеотидам матрицы ГГА?",
+"ЦЦУ. Образовавшийся фрагмент РНК: 5′ АУГЦЦУ 3′.",
+"Что происходит с синтезированной РНК и цепями ДНК после завершения транскрипции?",
+"РНК отделяется, а цепи ДНК вновь соединяются. Для белок-кодирующих ядерных генов первичный транскрипт обычно проходит созревание.",
+"Задание ЕГЭ: чем последовательность РНК отличается от кодирующей (нематричной) цепи ДНК на данном участке?",
+"Последовательности совпадают, если читать обе от 5′ к 3′, но в РНК вместо тимина находится урацил."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent=$("scene")){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;parent.append(n);return n}
+function text(x,y,t,size=21,ink="#435971",extra={}){return make("text",{x,y,"font-size":size,fill:ink,"text-anchor":"middle",...extra},t)}
+function chain(y,seq,type,direction,label,id,highlight=[],n=seq.length){
+const co=palette[type],g=make("g",{"data-chain":id});
+make("path",{d:"M"+(xs[0]-29)+" "+y+" H"+(xs[n-1]+29),stroke:co.ink,"stroke-width":4,"stroke-linecap":"round"},null,g);
+seq.slice(0,n).forEach((base,i)=>{make("rect",{x:xs[i]-40,y:y-24,width:80,height:48,rx:11,fill:co.bg,stroke:highlight.includes(i)?"#ad7a34":co.ink,"stroke-width":highlight.includes(i)?3:1.5},null,g);make("text",{x:xs[i],y:y+10,"font-size":29,"font-weight":700,fill:co.ink,"text-anchor":"middle"},base,g)});
+const ends=direction==="right"?["5′","3′"]:["3′","5′"];
+make("text",{x:176,y:y+8,"font-size":22,"text-anchor":"end","font-weight":650,fill:co.ink},ends[0],g);
+make("text",{x:xs[n-1]+54,y:y+8,"font-size":22,"font-weight":650,fill:co.ink},ends[1],g);
+make("text",{x:22,y:y-5,"font-size":17,"font-weight":600,fill:co.ink},label[0],g);
+if(label[1])make("text",{x:22,y:y+17,"font-size":17,"font-weight":600,fill:co.ink},label[1],g);
+}
+function bonds(y1,y2,seq,n=seq.length){xs.slice(0,n).forEach((x,i)=>{const count=(seq[i]==="А"||seq[i]==="Т"||seq[i]==="У")?2:3;for(let j=0;j<count;j++){let v=x+(j-(count-1)/2)*9;make("path",{d:"M"+v+" "+(y1+27)+"V"+(y2-27),stroke:"#94a7ba","stroke-width":1.8,"stroke-dasharray":"3 5","stroke-linecap":"round","data-bond":""})}})}
+function enzyme(x,y,targetX,targetY){make("rect",{x:x-107,y:y-22,width:214,height:44,rx:22,fill:"#f1ebfa",stroke:"#8d77b1","stroke-width":1.4});text(x,y+7,"РНК-полимераза",20,"#725d99",{"font-weight":600});make("path",{d:"M"+x+" "+(y+22)+"L"+targetX+" "+targetY,stroke:"#8d77b1","stroke-width":1.5,"stroke-dasharray":"4 4"})}
+function draw(revealed,stage){
+const scene=$("scene");scene.replaceChildren();scene.setAttribute("class","scene");
+if(revealed<2){
+text(500,49,"Участок двуцепочечной ДНК",25);
+bonds(166,246,coding);chain(166,coding,"dna","right",["Цепь 1"],"coding");chain(246,template,"dna","left",["Цепь 2"],"template");
+text(500,322,"Информация записана в последовательности нуклеотидов ДНК",20);
+return;
+}
+if(revealed<6){
+text(500,28,"Цепи ДНК временно разъединены на участке гена",23);
+chain(76,coding,"dna","right",revealed>=3?["Кодирующая","цепь"]:["Цепь 1"],"coding");
+const hi=stage===6?[0,1,2]:stage===8?[3,4,5]:[];
+chain(300,template,"dna","left",revealed>=3?["Матричная","цепь"]:["Цепь 2"],"template",hi);
+if(revealed<4){enzyme(500,172,500,266);if(revealed>=3)text(500,360,"РНК-полимераза считывает матрицу слева направо (3′ → 5′)",20);return;}
+const count=revealed===4?3:6;
+bonds(218,300,template,count);
+chain(218,rna,"rna","right",["Новая РНК"],"rna",[],count);
+const end=xs[count-1];enzyme(Math.min(805,end),147,end+35,195);
+make("path",{d:"M230 365H"+end,stroke:"#398456","stroke-width":2.5,"marker-end":"url(#arrow)"});
+text((230+end)/2,390,"Синтез 5′ → 3′",19,"#398456");
+return;
+}
+text(500,28,"РНК отделилась, двойная цепь ДНК восстановлена",23);
+bonds(88,168,coding);chain(88,coding,"dna","right",["Кодирующая","цепь"],"coding",revealed>=7?[1,5]:[]);chain(168,template,"dna","left",["Матричная","цепь"],"template");
+chain(320,rna,"rna","right",["Первичный","транскрипт"],"rna",revealed>=7?[1,5]:[]);
+text(500,378,revealed>=7?"В РНК вместо тимина (Т) — урацил (У)":"Синтезированная РНК — комплементарная копия матричного участка",20,revealed>=7?"#a56738":"#398456");
+}
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2),active=Math.floor(stage/2);draw(revealed,stage);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 7";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===13?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===13?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
