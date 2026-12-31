@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Репликация ДНК</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+.chart{max-height:51vh}.base-outline{stroke:#dbe4ed;stroke-width:1.5;stroke-dasharray:6 5;fill:#f8fafc}.question.answer{background:#f0f8f2}.help{font-size:clamp(12px,1.3vw,16px);color:#617489;text-align:center;margin:0 0 8px} @media(max-width:600px){.chart{max-height:none}}
+.chart{max-height:53vh}.scene{animation:appear .24s ease-out}@keyframes appear{from{opacity:.55}to{opacity:1}}@media(prefers-reduced-motion:reduce){.scene{animation:none}}
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>Репликация ДНК</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 460" role="img" aria-label="Полуконсервативный механизм репликации ДНК">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6" fill="#43805d"/></marker></defs>
+<g id="scene"></g>
+<rect x="165" y="431" width="23" height="15" rx="4" fill="#dce8f8" stroke="#416fa2" stroke-width="1.5"/><text x="198" y="445" font-size="18" fill="#435971">Исходная цепь</text>
+<rect x="565" y="431" width="23" height="15" rx="4" fill="#dceee1" stroke="#398456" stroke-width="1.5"/><text x="598" y="445" font-size="18" fill="#435971">Новая цепь</text>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 7</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Условная схема участка ДНК · Пробел / стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const original1=["А","Г","Т","Ц"],original2=["Т","Ц","А","Г"];
+const xs=[256,416,576,736];
+const palette={old:{bg:"#dce8f8",ink:"#416fa2"},new:{bg:"#dceee1",ink:"#398456"}};
+const messages=[
+"Как называется процесс удвоения ДНК? В каком периоде интерфазы он происходит?",
+"Репликация — удвоение ДНК. В ядре эукариот она происходит в S-периоде интерфазы.",
+"Какой фермент разъединяет цепи ДНК? Какие связи при этом нарушаются?",
+"Хеликаза разъединяет цепи, нарушая водородные связи между комплементарными основаниями.",
+"Что будет служить матрицей для синтеза новых цепей ДНК?",
+"Каждая из двух исходных цепей служит матрицей для синтеза своей комплементарной цепи.",
+"Какой фермент синтезирует новые цепи ДНК? По какому принципу подбираются нуклеотиды?",
+"ДНК-полимераза присоединяет нуклеотиды по принципу комплементарности: А–Т, Г–Ц. На одной из новых цепей синтез идёт отдельными фрагментами.",
+"Какой фермент соединяет отдельные фрагменты вновь синтезированной цепи?",
+"ДНК-лигаза соединяет фрагменты, восстанавливая непрерывность сахарофосфатного остова.",
+"Сколько молекул ДНК образовалось? Почему механизм репликации называют полуконсервативным?",
+"Образовались две дочерние молекулы ДНК. В каждой одна исходная цепь и одна вновь синтезированная.",
+"Задание ЕГЭ: в каком направлении ДНК-полимераза синтезирует новую цепь?",
+"Только от 5′ к 3′. Новые нуклеотиды присоединяются к 3′-концу растущей цепи."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent=$("scene")){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;parent.append(n);return n}
+function text(x,y,t,size=21,ink="#435971",extra={}){return make("text",{x,y,"font-size":size,fill:ink,"text-anchor":"middle",...extra},t)}
+function chain(y,seq,type,direction,label,id,broken=false){
+const colors=palette[type],g=make("g",{"data-chain":id});
+const segments=broken?[[192,476],[516,800]]:[[192,800]];
+segments.forEach(([a,b])=>make("path",{d:"M"+a+" "+y+"H"+b,stroke:colors.ink,"stroke-width":4,"stroke-linecap":"round"},null,g));
+seq.forEach((base,i)=>{make("rect",{x:xs[i]-49,y:y-24,width:98,height:48,rx:11,fill:colors.bg,stroke:colors.ink,"stroke-width":1.5},null,g);make("text",{x:xs[i],y:y+10,"font-size":28,"font-weight":700,fill:colors.ink,"text-anchor":"middle"},base,g)});
+const ends=direction==="right"?["5′","3′"]:["3′","5′"];
+make("text",{x:165,y:y+8,"font-size":23,"text-anchor":"end","font-weight":650,fill:colors.ink},ends[0],g);
+make("text",{x:827,y:y+8,"font-size":23,"font-weight":650,fill:colors.ink},ends[1],g);
+make("text",{x:31,y:y+7,"font-size":17,"font-weight":600,fill:colors.ink},label,g);
+}
+function bonds(y1,y2,seq){xs.forEach((x,i)=>{const count=(seq[i]==="А"||seq[i]==="Т")?2:3;for(let j=0;j<count;j++){let v=x+(j-(count-1)/2)*10;make("path",{d:"M"+v+" "+(y1+27)+"V"+(y2-27),stroke:"#94a7ba","stroke-width":1.8,"stroke-dasharray":"3 5","stroke-linecap":"round","data-bond":""})}})}
+function frame(y,h,label){make("rect",{x:15,y,width:950,height:h,rx:18,fill:"#f8fbfd",stroke:"#dbe5ed","stroke-width":1.3});text(500,y+21,label,17,"#526b85",{"font-weight":600})}
+function draw(revealed){
+const scene=$("scene");scene.replaceChildren();scene.setAttribute("class","scene");
+if(revealed<2){
+text(500,46,"Исходная двуцепочечная молекула ДНК",25);
+bonds(166,246,original1);chain(166,original1,"old","right","Исходная","original-top");chain(246,original2,"old","left","Исходная","original-bottom");
+text(500,320,"Комплементарные цепи соединены водородными связями",20);
+return;
+}
+if(revealed===2||revealed===3){
+text(500,38,revealed===2?"Цепи ДНК разъединены":"Каждая исходная цепь — матрица",25);
+chain(112,original1,"old","right",revealed===3?"Матрица":"Исходная","original-top");
+chain(330,original2,"old","left",revealed===3?"Матрица":"Исходная","original-bottom");
+text(500,220,revealed===2?"Водородные связи между цепями нарушены":"На каждой матрице строится новая комплементарная цепь",20);
+return;
+}
+const finished=revealed>=6;
+if(finished){frame(8,177,"Дочерняя молекула 1");frame(225,177,"Дочерняя молекула 2")}
+else{text(500,24,"Синтез комплементарных цепей",22)}
+bonds(70,148,original1);bonds(286,364,original1);
+chain(70,original1,"old","right","Исходная","original-top");
+chain(148,original2,"new","left","Новая","new-top");
+chain(286,original1,"new","right","Новая","new-bottom",revealed===4);
+chain(364,original2,"old","left","Исходная","original-bottom");
+if(revealed===4){text(497,237,"Разрыв остова",19,"#a56738");make("path",{d:"M496 245v27",stroke:"#a56738","stroke-width":1.8,"stroke-dasharray":"4 4"})}
+else if(revealed===5){text(500,218,"ДНК-лигаза: остов соединён",21,"#398456")}
+if(revealed>=7){make("path",{d:"M738 192H255",stroke:"#398456","stroke-width":2.5,"marker-end":"url(#arrow)"});text(500,212,"Синтез 5′ → 3′",17,"#398456");make("path",{d:"M255 420H738",stroke:"#398456","stroke-width":2.5,"marker-end":"url(#arrow)"});text(500,415,"Синтез 5′ → 3′",17,"#398456")}
+}
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2),active=Math.floor(stage/2);draw(revealed);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 7";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===13?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===13?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
