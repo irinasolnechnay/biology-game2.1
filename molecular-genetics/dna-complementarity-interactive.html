@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Комплементарность и антипараллельность ДНК</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+.chart{max-height:51vh}.base-outline{stroke:#dbe4ed;stroke-width:1.5;stroke-dasharray:6 5;fill:#f8fafc}.question.answer{background:#f0f8f2}.help{font-size:clamp(12px,1.3vw,16px);color:#617489;text-align:center;margin:0 0 8px} @media(max-width:600px){.chart{max-height:none}}
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>Комплементарность и антипараллельность ДНК</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 410" role="img" aria-label="Две антипараллельные цепи ДНК, комплементарные основания и водородные связи">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6" fill="#8498ae"/></marker></defs>
+<text x="500" y="28" font-size="24" text-anchor="middle" fill="#435971">Первая цепь ДНК</text>
+<text x="40" y="69" font-size="26" font-weight="650" fill="#23364b">5′</text><text x="926" y="69" font-size="26" font-weight="650" fill="#23364b">3′</text>
+<path d="M115 60H884" stroke="#8498ae" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<g id="scaffold"></g><g id="upper"></g><g id="pairs"></g>
+<path d="M115 318H884" stroke="#bcc9d6" stroke-width="4" stroke-linecap="round"/>
+<g id="direction" class="reveal"><path d="M884 318H115" stroke="#8498ae" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/><text x="40" y="327" font-size="26" font-weight="650" fill="#23364b">3′</text><text x="926" y="327" font-size="26" font-weight="650" fill="#23364b">5′</text></g>
+<text x="500" y="352" font-size="24" text-anchor="middle" fill="#435971">Вторая цепь ДНК</text>
+<text x="500" y="389" font-size="18" text-anchor="middle" fill="#617489">Буквы — азотистые основания; пунктир — водородные связи</text>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 7</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Управление: пробел или стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const rows=[{x:190,a:"А",b:"Т",n:2},{x:397,a:"Г",b:"Ц",n:3},{x:604,a:"Т",b:"А",n:2},{x:811,a:"Ц",b:"Г",n:3}];
+const colors={"А":{bg:"#dceee1",ink:"#397e51"},"Т":{bg:"#f9e6d9",ink:"#a56738"},"Г":{bg:"#ddebfa",ink:"#416fa2"},"Ц":{bg:"#e9e4f6",ink:"#7465a8"}};
+const messages=[
+"Какое основание комплементарно аденину (А)? Сколько водородных связей образуется между ними?",
+"Тимин (Т). Между аденином и тимином образуются две водородные связи.",
+"Какое основание комплементарно гуанину (Г)? Сколько водородных связей между ними?",
+"Цитозин (Ц). Между гуанином и цитозином образуются три водородные связи.",
+"Какое основание располагается напротив тимина (Т)? Сколько водородных связей?",
+"Аденин (А). Между тимином и аденином образуются две водородные связи.",
+"Какое основание располагается напротив цитозина (Ц)? Сколько водородных связей?",
+"Гуанин (Г). Между цитозином и гуанином образуются три водородные связи.",
+"Как будут расположены 5′- и 3′-концы второй цепи ДНК?",
+"Вторая цепь направлена от 3′ к 5′ слева направо. Цепи ДНК антипараллельны.",
+"Сколько всего водородных связей между основаниями в этом фрагменте ДНК?",
+"2 + 3 + 2 + 3 = 10 водородных связей.",
+"Задание ЕГЭ: запишите вторую цепь в направлении от 5′ к 3′.",
+"5′ ГАЦТ 3′. Читаем вторую цепь справа налево, начиная с её 5′-конца."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;if(parent)parent.append(n);return n}
+const marks=[],pairs=[];
+rows.forEach((r,i)=>{
+const cx=r.x,up=colors[r.a],down=colors[r.b];
+make("path",{d:"M"+cx+" 60v30",stroke:"#a4b4c6","stroke-width":3},null,$("scaffold"));
+make("path",{d:"M"+cx+" 293v25",stroke:"#bcc9d6","stroke-width":3},null,$("scaffold"));
+make("rect",{x:cx-67,y:239,width:134,height:54,rx:11,class:"base-outline"},null,$("scaffold"));
+const mark=make("rect",{x:cx-67,y:90,width:134,height:56,rx:11,fill:up.bg,class:"mark",style:"--ink:"+up.ink},null,$("upper"));marks.push(mark);
+make("text",{x:cx,y:128,"font-size":34,"font-weight":700,fill:up.ink,"text-anchor":"middle"},r.a,$("upper"));
+const g=make("g",{class:"reveal"},null,$("pairs"));pairs.push(g);
+for(let j=0;j<r.n;j++){let x=cx+(j-(r.n-1)/2)*15;make("path",{d:"M"+x+" 154V230",stroke:"#7691a8","stroke-width":2.5,"stroke-dasharray":"5 7","stroke-linecap":"round"},null,g)}
+make("text",{x:cx+43,y:198,"font-size":19,fill:"#576f85","text-anchor":"middle"},String(r.n),g);
+make("rect",{x:cx-67,y:239,width:134,height:54,rx:11,fill:down.bg,stroke:down.ink,"stroke-width":1.5},null,g);
+make("text",{x:cx,y:276,"font-size":34,"font-weight":700,fill:down.ink,"text-anchor":"middle"},r.b,g);
+});
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2),active=Math.floor(stage/2);marks.forEach((el,i)=>el.classList.toggle("active",i===active));pairs.forEach((el,i)=>el.classList.toggle("visible",revealed>i));$("direction").classList.toggle("visible",revealed>=5);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 7";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===13?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===13?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
