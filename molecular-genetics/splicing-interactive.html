@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сплайсинг — созревание иРНК</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+.chart{max-height:51vh}.base-outline{stroke:#dbe4ed;stroke-width:1.5;stroke-dasharray:6 5;fill:#f8fafc}.question.answer{background:#f0f8f2}.help{font-size:clamp(12px,1.3vw,16px);color:#617489;text-align:center;margin:0 0 8px} @media(max-width:600px){.chart{max-height:none}}
+.chart{max-height:53vh}.scene{animation:appear .24s ease-out}@keyframes appear{from{opacity:.55}to{opacity:1}}@media(prefers-reduced-motion:reduce){.scene{animation:none}}
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>Сплайсинг — созревание иРНК</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 460" role="img" aria-label="Удаление интронов и соединение экзонов при сплайсинге">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6" fill="#8498ae"/></marker></defs>
+<g id="scene"></g>
+<rect x="227" y="431" width="23" height="15" rx="4" fill="#dceee1" stroke="#398456" stroke-width="1.5"/><text x="260" y="445" font-size="18" fill="#435971">Экзоны</text>
+<rect x="615" y="431" width="23" height="15" rx="4" fill="#f6e5d6" stroke="#ad7b4d" stroke-width="1.5"/><text x="648" y="445" font-size="18" fill="#435971">Интроны</text>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 6</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Условная схема · Пробел / стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const segments=[{kind:"exon",label:"Экзон 1",n:120,w:150},{kind:"intron",label:"Интрон 1",n:80,w:130},{kind:"exon",label:"Экзон 2",n:90,w:150},{kind:"intron",label:"Интрон 2",n:60,w:130},{kind:"exon",label:"Экзон 3",n:150,w:150}];
+const exons=segments.filter(s=>s.kind==="exon"),introns=segments.filter(s=>s.kind==="intron");
+const palette={exon:{bg:"#dceee1",ink:"#398456"},intron:{bg:"#f6e5d6",ink:"#ad7b4d"}};
+const messages=[
+"Как называется первичная РНК, образующаяся при транскрипции белок-кодирующего ядерного гена?",
+"Это пре-иРНК (первичный транскрипт). На данной схеме она содержит экзоны и интроны.",
+"Какие участки первичного транскрипта удаляются при сплайсинге?",
+"Интроны удаляются из первичного транскрипта.",
+"Что происходит с экзонами после удаления интронов?",
+"Экзоны соединяются в единую последовательность. Именно удаление интронов и соединение экзонов называют сплайсингом.",
+"Где происходит сплайсинг пре-иРНК у человека?",
+"Сплайсинг пре-иРНК происходит в ядре. Он является одним из этапов её созревания.",
+"Куда поступает зрелая иРНК после завершения созревания?",
+"Зрелая иРНК выходит из ядра через ядерные поры в цитоплазму, где может участвовать в трансляции на рибосомах.",
+"Задание ЕГЭ: во фрагменте пре-иРНК 500 нуклеотидов, в интронах — 140. Сколько нуклеотидов останется после сплайсинга?",
+"500 − 140 = 360 нуклеотидов. Учитываем только удаление интронов, без других изменений при созревании РНК."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent=$("scene")){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;parent.append(n);return n}
+function text(x,y,t,size=21,ink="#435971",extra={}){return make("text",{x,y,"font-size":size,fill:ink,"text-anchor":"middle",...extra},t)}
+function block(seg,x,y,w=seg.w,labels=true,count=false,where){
+const c=palette[seg.kind],g=make("g",{"data-part":seg.label,"data-where":where||"main"});
+make("rect",{x,y,width:w,height:66,rx:11,fill:c.bg,stroke:c.ink,"stroke-width":1.5},null,g);
+if(labels)make("text",{x:x+w/2,y:y+(count?26:41),"font-size":20,"text-anchor":"middle","font-weight":650,fill:c.ink},seg.label,g);
+else make("text",{x:x+w/2,y:y+41,"font-size":24,"text-anchor":"middle",fill:c.ink},"?",g);
+if(count)make("text",{x:x+w/2,y:y+51,"font-size":17,"text-anchor":"middle",fill:c.ink},seg.n+" нт",g);
+return g
+}
+function row(parts,x,y,options={}){
+const {labels=true,count=false,w=null,where="main"}=options,gap=5;
+const width=parts.reduce((sum,s)=>sum+(w||s.w),0)+gap*(parts.length-1);
+make("path",{d:"M"+(x-18)+" "+(y+33)+"H"+(x+width+18),stroke:"#8498ae","stroke-width":3,"stroke-linecap":"round"});
+text(x-31,y+40,"5′",22);text(x+width+31,y+40,"3′",22);
+let cur=x;parts.forEach(s=>{block(s,cur,y,w||s.w,labels,count,where);cur+=(w||s.w)+gap});
+}
+function draw(revealed,stage){
+const scene=$("scene");scene.replaceChildren();scene.setAttribute("class","scene");
+if(stage>=10){
+text(500,37,"Пре-иРНК: 500 нуклеотидов",25);
+row(segments,135,65,{count:true,where:"precursor"});
+text(500,175,"После сплайсинга",22);
+make("path",{d:"M500 188v29",stroke:"#8498ae","stroke-width":2,"marker-end":"url(#arrow)"});
+if(revealed>=6){row(exons,240,235,{count:true,w:170,where:"product"});text(500,348,"120 + 90 + 150 = 360 нуклеотидов",27,"#398456",{"font-weight":650})}
+else{text(500,290,"? нуклеотидов",35,"#576f85",{"font-weight":650})}
+text(500,397,"Длины участков на схеме условны; нт — нуклеотиды",17);
+return
+}
+if(revealed<2){
+text(500,75,revealed===0?"Продукт транскрипции":"Пре-иРНК (первичный транскрипт)",26);
+row(segments,135,146,{labels:revealed===1,where:"precursor"});
+if(revealed===1)text(500,300,"Экзоны и интроны входят в состав пре-иРНК",22);
+return
+}
+if(revealed===2){
+text(500,39,"Удаление интронов",26);
+let x=135;segments.forEach(s=>{
+if(s.kind==="exon")block(s,x,83,s.w,true,false,"remaining");
+else{make("rect",{x,y:83,width:s.w,height:66,rx:11,fill:"none",stroke:"#d7dfe7","stroke-width":1.5,"stroke-dasharray":"5 5"});make("path",{d:"M"+(x+s.w/2)+" 157V226",stroke:"#ad7b4d","stroke-width":2,"stroke-dasharray":"5 5","marker-end":"url(#arrow)"});block(s,x,241,s.w,true,false,"removed")}
+x+=s.w+5});
+text(500,359,"Интроны удаляются, экзоны сохраняются",22);
+return
+}
+if(revealed===3||revealed===4){
+if(revealed===4){make("rect",{x:71,y:22,width:858,height:356,rx:75,fill:"#f1f5fb",stroke:"#8ca5c5","stroke-width":2});text(500,58,"Ядро",22,"#416fa2",{"font-weight":650})}
+text(500,revealed===3?60:111,"РНК после сплайсинга",25);
+row(exons,240,revealed===3?144:175,{w:170,where:"product"});
+text(500,revealed===3?293:313,"Экзоны соединены в единую последовательность",21,"#398456");
+if(revealed===4)text(500,403,"Другие этапы созревания здесь не показаны",18);
+return
+}
+text(230,44,"Ядро",23,"#416fa2",{"font-weight":650});
+text(755,44,"Цитоплазма",23,"#398456",{"font-weight":650});
+make("rect",{x:17,y:65,width:460,height:320,rx:22,fill:"#f1f5fb",stroke:"#8ca5c5","stroke-width":1.5});
+make("rect",{x:523,y:65,width:460,height:320,rx:22,fill:"#f1f8f3",stroke:"#bad7c3","stroke-width":1.5});
+make("path",{d:"M488 76v110M488 245v129M512 76v110M512 245v129",stroke:"#8498ae","stroke-width":5,"stroke-linecap":"round"});
+text(500,203,"Ядерная пора",18,"#435971");
+make("path",{d:"M332 228H573",stroke:"#8498ae","stroke-width":3,"marker-end":"url(#arrow)"});text(228,235,"Созревание",21,"#416fa2");
+text(754,124,"Зрелая иРНК",24,"#398456",{"font-weight":650});
+row(exons,581,180,{w:111,where:"product"});
+text(754,304,"К рибосомам",22,"#398456");
+}
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2),active=Math.floor(stage/2);draw(revealed,stage);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 6";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===11?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===11?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
