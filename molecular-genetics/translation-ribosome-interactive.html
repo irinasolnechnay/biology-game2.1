@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Трансляция — синтез полипептида</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+.chart{max-height:51vh}.base-outline{stroke:#dbe4ed;stroke-width:1.5;stroke-dasharray:6 5;fill:#f8fafc}.question.answer{background:#f0f8f2}.help{font-size:clamp(12px,1.3vw,16px);color:#617489;text-align:center;margin:0 0 8px} @media(max-width:600px){.chart{max-height:none}}
+.chart{max-height:53vh}.scene{animation:appear .24s ease-out}@keyframes appear{from{opacity:.55}to{opacity:1}}@media(prefers-reduced-motion:reduce){.scene{animation:none}}
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>Трансляция — синтез полипептида</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 460" role="img" aria-label="Последовательность кодонов иРНК, работа рибосомы и тРНК">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6" fill="#8498ae"/></marker></defs>
+<g id="scene"></g>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 8</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Условная схема · Пробел / стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const rows=[{x:170,c:"АУГ",anti:"УАЦ",aa:"Мет",name:"Метионин",bg:"#dceee1",ink:"#398456"},{x:390,c:"ГЦУ",anti:"ЦГА",aa:"Ала",name:"Аланин",bg:"#ddebfa",ink:"#416fa2"},{x:610,c:"УУУ",anti:"ААА",aa:"Фен",name:"Фенилаланин",bg:"#e9e4f6",ink:"#7465a8"},{x:830,c:"УАА",bg:"#fae3e1",ink:"#b84b4c"}];
+const messages=[
+"Что служит матрицей при трансляции? Где происходит этот процесс?",
+"Матрицей служит иРНК. Трансляция происходит на рибосомах в цитоплазме.",
+"С какого кодона начинается трансляция? Какой антикодон у инициаторной тРНК и какую аминокислоту она несёт?",
+"АУГ — старт-кодон. Антикодон тРНК — 3′ УАЦ 5′, аминокислота — метионин.",
+"Какой антикодон тРНК комплементарен кодону ГЦУ? Какую аминокислоту она доставляет?",
+"Антикодон — 3′ ЦГА 5′. Эта тРНК доставляет аланин.",
+"Какая связь образуется между метионином и аланином? Что остаётся на второй тРНК?",
+"Образуется пептидная связь. Дипептид Мет–Ала переносится на тРНК с аланином.",
+"В каком направлении перемещается рибосома? Какая аминокислота соответствует следующему кодону УУУ?",
+"Рибосома перемещается вдоль иРНК от 5′ к 3′. Кодон УУУ соответствует фенилаланину; его антикодон — 3′ ААА 5′.",
+"Что произойдёт при образовании следующей пептидной связи?",
+"К дипептиду присоединяется фенилаланин. Цепь Мет–Ала–Фен переносится на тРНК с фенилаланином.",
+"Что происходит, когда стоп-кодон УАА оказывается в рибосоме?",
+"Вместо тРНК со стоп-кодоном взаимодействует фактор завершения трансляции. Полипептид освобождается, затем комплекс разбирается.",
+"Задание ЕГЭ: сколько аминокислот и сколько пептидных связей в образовавшемся фрагменте?",
+"Три аминокислоты и две пептидные связи. Стоп-кодон не кодирует аминокислоту."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent=$("scene")){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;parent.append(n);return n}
+function text(x,y,t,size=21,ink="#435971",extra={}){return make("text",{x,y,"font-size":size,fill:ink,"text-anchor":"middle",...extra},t)}
+function mrna(active=[]){
+make("path",{d:"M44 344H956",stroke:"#92a5ba","stroke-width":4,"stroke-linecap":"round"});
+text(18,352,"5′",23,"#435971");text(982,352,"3′",23,"#435971");
+rows.forEach((r,i)=>{
+make("rect",{x:r.x-76,y:315,width:152,height:58,rx:11,fill:r.bg,stroke:r.ink,"stroke-width":active.includes(i)?3:1.2,"data-codon":r.c});
+text(r.x,352,r.c,27,r.ink,{"font-weight":700});
+});
+text(500,439,"иРНК · направление считывания 5′ → 3′",21,"#435971");
+}
+function ribosome(p,a){
+const x=rows[p].x-111,right=rows[a].x+111,w=right-x;
+make("rect",{x,y:62,width:w,height:250,rx:65,fill:"#f1edf9",stroke:"#b5a8d1","stroke-width":1.5,"data-role":"large-subunit"});
+make("rect",{x:x+12,y:366,width:w-24,height:44,rx:22,fill:"#e5dff2",stroke:"#b5a8d1","stroke-width":1.5,"data-role":"small-subunit"});
+text((x+right)/2,48,"Рибосома",21,"#7465a8",{"font-weight":600});
+}
+function trna(i,empty=false){
+const r=rows[i],x=r.x,g=make("g",{"data-trna":r.c});
+make("path",{d:"M"+x+" 154V190 Q"+(x-28)+" 197 "+(x-28)+" 213 Q"+(x-28)+" 231 "+x+" 227 V263",stroke:"#8b7eb5","stroke-width":11,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"},null,g);
+make("rect",{x:x-79,y:261,width:158,height:35,rx:8,fill:"#fff",stroke:"#8b7eb5","stroke-width":1.5},null,g);
+make("text",{x,y:285,"font-size":19,"font-weight":650,fill:"#60528d","text-anchor":"middle"},"3′ "+r.anti+" 5′",g);
+for(let j=-1;j<=1;j++)make("path",{d:"M"+(x+17*j)+" 299v12",stroke:"#94a7ba","stroke-width":1.8,"stroke-dasharray":"3 3"},null,g);
+make("text",{x:x+68,y:220,"font-size":17,"text-anchor":"middle",fill:"#7465a8"},"тРНК",g);if(empty)g.setAttribute("data-empty","true");
+}
+function peptide(indices,endX,y=115,attached=false){
+const pos=indices.map((_,j)=>endX-(indices.length-1-j)*78);
+const g=make("g",{"data-peptide":indices.join(",")});
+if(attached)make("path",{d:"M"+endX+" "+(y+28)+"V154",stroke:"#8b7eb5","stroke-width":3},null,g);
+for(let j=1;j<pos.length;j++)make("path",{d:"M"+pos[j-1]+" "+y+"H"+pos[j],stroke:"#8495aa","stroke-width":4,"data-peptide-bond":""},null,g);
+indices.forEach((idx,j)=>{const r=rows[idx];make("circle",{cx:pos[j],cy:y,r:30,fill:r.bg,stroke:r.ink,"stroke-width":1.8},null,g);make("text",{x:pos[j],y:y+7,"font-size":19,"font-weight":700,"text-anchor":"middle",fill:r.ink},r.aa,g)});
+}
+function releaseFactor(){
+const x=rows[3].x;
+make("rect",{x:x-82,y:177,width:164,height:105,rx:24,fill:"#fbe9e2",stroke:"#b87555","stroke-width":1.5,"data-role":"release-factor"});
+text(x,216,"Фактор",21,"#a56738",{"font-weight":600});text(x,242,"завершения",20,"#a56738");
+}
+function draw(revealed,stage){
+const scene=$("scene");scene.replaceChildren();scene.setAttribute("class","scene");
+if(revealed===0){mrna();text(500,95,"Последовательность кодонов иРНК",27);return}
+if(revealed===1){make("rect",{x:365,y:97,width:270,height:100,rx:45,fill:"#f1edf9",stroke:"#b5a8d1","stroke-width":1.5});make("rect",{x:390,y:207,width:220,height:43,rx:21,fill:"#e5dff2",stroke:"#b5a8d1","stroke-width":1.5});text(500,154,"Рибосома",25,"#7465a8");mrna([0]);return}
+if(revealed<=4){
+ribosome(0,1);mrna(revealed<=2?[0]:[1]);trna(0,revealed===4);
+if(revealed===2){peptide([0],rows[0].x,115,true);text(170,76,"Метионин",17,"#398456");return}
+trna(1);
+if(revealed===3){peptide([0],rows[0].x,115,true);peptide([1],rows[1].x,115,true)}
+else{peptide([0,1],rows[1].x,115,true);text(350,76,"Дипептид",17,"#435971")}
+return
+}
+if(revealed<=6&&stage<12){
+ribosome(1,2);mrna([2]);trna(1,revealed===6);trna(2);
+if(revealed===5){peptide([0,1],rows[1].x,115,true);peptide([2],rows[2].x,115,true)}
+else{peptide([0,1,2],rows[2].x,115,true);text(530,76,"Полипептидная цепь",17,"#435971")}
+return
+}
+if(revealed===6&&stage===12){ribosome(2,3);mrna([3]);trna(2);peptide([0,1,2],rows[2].x,115,true);return}
+if(revealed===7&&stage===13){ribosome(2,3);mrna([3]);trna(2,true);releaseFactor();peptide([0,1,2],rows[2].x,110,false);text(530,72,"Полипептид освобождён",18,"#435971");return}
+mrna();text(500,62,"Образовавшийся полипептидный фрагмент",25);
+peptide([0,1,2],578,153,false);
+if(revealed>=8){text(500,219,"3 аминокислоты · 2 пептидные связи",23,"#398456",{"font-weight":650});text(500,265,"УАА — стоп-кодон, не кодирует аминокислоту",20,"#b84b4c")}
+}
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2),active=Math.floor(stage/2);draw(revealed,stage);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 8";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===15?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===15?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
