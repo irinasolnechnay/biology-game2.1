@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>От кодонов иРНК к аминокислотам</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#23364b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,2vw,24px)}h1{font-size:clamp(23px,3.3vw,49px);line-height:1.13;color:#244b82;margin:0;font-weight:650;letter-spacing:-.025em}button{font:inherit;font-weight:650;border-radius:12px;border:1px solid #c5d3e2;background:white;color:#24374c;padding:12px 20px;cursor:pointer;min-height:44px}button:hover{background:#e8eff7}button:focus-visible{outline:3px solid #7198d7;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.panel{background:#fff;border:1px solid #dfe7ef;border-radius:24px;padding:clamp(12px,2.5vw,36px);box-shadow:0 6px 24px #2c48650b}.chart{width:100%;display:block;max-height:49vh;min-height:190px}.question{margin-top:12px;border:1px solid #b8cce8;background:#f4f8ff;border-radius:16px;padding:clamp(14px,2vw,26px);min-height:116px}.question.answer{background:#f0f8f2;border-color:#bad7c3}.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#496584;font-size:clamp(14px,1.55vw,21px);margin-bottom:8px}.answer .meta{color:#3c7852}.prompt-space p{margin:0;font-size:clamp(18px,2.1vw,30px);line-height:1.35;font-weight:550}.actions{display:flex;gap:12px;margin-top:18px}.primary{flex:1;background:#254b82;color:white;border-color:#254b82}.primary:hover{background:#1c3e70}.secondary{white-space:nowrap}svg text{font-family:inherit}.reveal{opacity:0;transform:translateY(4px);transition:opacity .28s,transform .28s}.reveal.visible{opacity:1;transform:translateY(0)}.mark{stroke-width:1.4;stroke:#c6d1de}.mark.active{stroke-width:3.2;stroke:var(--ink)}.fullscreen{font-size:clamp(13px,1.3vw,18px);white-space:nowrap}footer{margin-top:12px;text-align:right;font-size:clamp(12px,1.2vw,16px);color:#617489}@media(max-width:600px){main{padding:10px}header{align-items:flex-start}h1{font-size:22px}.fullscreen{padding:7px 9px;white-space:normal}.panel{border-radius:16px;padding:10px}.chart{min-height:0;max-height:none}.question{min-height:130px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 12px}footer{display:none}}@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+
+/* A shared grid reserves the height of the longest question or answer. */
+.prompt-space{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.prompt-space p{grid-area:1 / 1;min-width:0;overflow-wrap:break-word}.prompt-space .prompt-measure{visibility:hidden;pointer-events:none;user-select:none}.actions{align-items:stretch}.actions button{min-height:56px}.actions .primary{min-width:0}.meta>span{white-space:nowrap}@media(max-width:600px){.actions button{min-height:64px}}
+</style></head>
+<body><main><header><h1>От кодонов иРНК к аминокислотам</h1><button class="fullscreen" id="fullscreen">На весь экран</button></header>
+<section class="panel">
+<svg class="chart" viewBox="0 0 1000 390" role="img" aria-label="Последовательность кодонов иРНК и образование полипептидной цепи">
+<text x="500" y="33" font-size="24" text-anchor="middle" fill="#435971">Последовательность кодонов иРНК</text>
+<path d="M56 102H944" stroke="#92a5ba" stroke-width="5" stroke-linecap="round"/>
+<text x="18" y="109" font-size="25" fill="#23364b">5′</text><text x="956" y="109" font-size="25" fill="#23364b">3′</text>
+<g id="codons"></g><g id="bonds"></g><g id="products"></g>
+<g id="chain-label" class="reveal"><path id="bracket" d="M110 327v9H445v-9" stroke="#8495aa" stroke-width="2" fill="none"/><text id="chain-caption" x="277" y="367" text-anchor="middle" font-size="24" fill="#435971">Полипептидная цепь</text></g>
+</svg>
+<div class="question" id="question" aria-live="polite"><div class="meta"><span id="kind">Вопрос студентам</span><span id="progress">Шаг 1 из 5</span></div><div class="prompt-space" id="prompt-space"><p id="prompt"></p></div></div>
+<div class="actions"><button id="prev" class="secondary">Назад</button><button id="next" class="primary">Показать ответ</button><button id="reset" class="secondary">Сначала</button></div>
+</section><footer>Управление: пробел или стрелка вправо — следующий шаг; стрелка влево — назад.</footer>
+</main><script>
+"use strict";
+const ns="http://www.w3.org/2000/svg";
+const rows=[{x:75,c:"АУГ",n:"Метионин",short:"Мет",bg:"#dceee1",ink:"#397e51"},{x:295,c:"ГЦУ",n:"Аланин",short:"Ала",bg:"#ddebfa",ink:"#416fa2"},{x:515,c:"УУУ",n:"Фенилаланин",short:"Фен",bg:"#e9e4f6",ink:"#7465a8"},{x:735,c:"УАА",n:"",short:"СТОП",bg:"#fae3e1",ink:"#b84b4c"}];
+const messages=[
+"Как называется кодон АУГ? Какую аминокислоту он кодирует?",
+"АУГ — старт-кодон. Кодирует метионин.",
+"Какую аминокислоту кодирует ГЦУ?",
+"ГЦУ кодирует аланин. Между аминокислотами образуется пептидная связь.",
+"Какую аминокислоту кодирует УУУ?",
+"УУУ кодирует фенилаланин. Полипептидная цепь удлиняется.",
+"Что произойдёт, когда рибосома достигнет кодона УАА?",
+"УАА — стоп-кодон. Трансляция завершается.",
+"Из каких аминокислот состоит образовавшийся полипептидный фрагмент?",
+"Метионин — аланин — фенилаланин. Стоп-кодон не кодирует аминокислоту."
+];
+const $=id=>document.getElementById(id);
+function make(tag,attrs={},text=null,parent){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;if(parent)parent.append(n);return n}
+const marks=[],products=[],bonds=[];
+rows.forEach((r,i)=>{
+const cx=r.x+95;
+const mark=make("rect",{x:r.x,y:61,width:190,height:82,rx:16,fill:r.bg,class:"mark",style:"--ink:"+r.ink},null,$("codons"));marks.push(mark);
+make("text",{x:cx,y:113,"font-size":38,"font-weight":700,fill:r.ink,"text-anchor":"middle"},r.c,$("codons"));
+if(i>0&&i<3){bonds.push(make("path",{d:"M"+(cx-220)+" 268 H"+cx,stroke:"#8997a9","stroke-width":5,class:"reveal"},null,$("bonds")))}
+const g=make("g",{class:"reveal"},null,$("products"));products.push(g);
+make("path",{d:"M"+cx+" 154v39l-8 -10m8 10l8 -10",fill:"none",stroke:r.ink,"stroke-width":2.5,"stroke-linecap":"round"},null,g);
+if(i<3){make("text",{x:cx,y:220,"font-size":21,fill:"#23364b","text-anchor":"middle"},r.n,g);make("circle",{cx,cy:268,r:42,fill:r.bg,stroke:r.ink,"stroke-width":1.8},null,g);make("text",{x:cx,y:276,"font-size":25,fill:r.ink,"font-weight":700,"text-anchor":"middle"},r.short,g)}else{make("rect",{x:cx-77,y:237,width:154,height:62,rx:14,fill:r.bg,stroke:r.ink,"stroke-width":1.6},null,g);make("text",{x:cx,y:276,"font-size":27,fill:r.ink,"font-weight":700,"text-anchor":"middle"},r.short,g)}
+});
+let stage=0;
+function render(){const revealed=Math.floor((stage+1)/2);const active=Math.floor(stage/2);marks.forEach((el,i)=>el.classList.toggle("active",i===active));products.forEach((el,i)=>el.classList.toggle("visible",revealed>i));bonds.forEach((el,i)=>el.classList.toggle("visible",revealed>=i+2));$("chain-label").classList.toggle("visible",revealed>=2);const end=revealed>=3?652:432;$("bracket").setAttribute("d","M128 323v12H"+end+"v-12");$("chain-caption").setAttribute("x",(128+end)/2);$("question").classList.toggle("answer",stage%2===1);$("kind").textContent=stage%2?"Правильный ответ":"Вопрос студентам";$("progress").textContent="Шаг "+(active+1)+" из 5";$("prompt").textContent=messages[stage];$("prev").disabled=stage===0;$("next").textContent=stage===9?"Повторить сначала":stage%2?"Следующий вопрос":"Показать ответ";}
+function advance(){stage=stage===9?0:stage+1;render()}
+function back(){if(stage>0){stage--;render()}}
+$("next").addEventListener("click",advance);$("prev").addEventListener("click",back);$("reset").addEventListener("click",()=>{stage=0;render()});
+document.addEventListener("keydown",e=>{if(e.target instanceof HTMLButtonElement&&[" ","Enter"].includes(e.key))return;if([" ","ArrowRight"].includes(e.key)){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();back()}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen()}}catch{alert("В браузере можно включить полноэкранный режим клавишей F11.")}});
+document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"Выйти из полноэкранного режима":"На весь экран"});
+// Invisible text takes up space in the same grid cell, keeping the controls steady.
+for(const message of messages){
+ const measure=document.createElement("p");
+ measure.className="prompt-measure";
+ measure.setAttribute("aria-hidden","true");
+ measure.textContent=message;
+ $("prompt-space").append(measure);
+}
+render();
+</script></body></html>
